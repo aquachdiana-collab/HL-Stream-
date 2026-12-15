@@ -1,2 +1,2 @@
 # HL-Stream-
-A Global social video Platform where you can Connect,creat,stream, share,record,upload Shirt videos,and meet new friends, 
+ HL STREAM is a global social video platform where you can connect, create, stream and share. Record and upload short videos, discover trending creators, join live streams, send messages, build friendships, and grow your own channel. With secure login, privacy controls, and optional location sharing, HL STREAM helps you connect safely while expressing yourself through video. Connect. Create. Stream. Share.
