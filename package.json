@@ -1,14 +1,15 @@
 {
   "name": "hl-stream",
   "private": true,
-  "packageManager": "pnpm@9.15.0",
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.6.5",
   "scripts": {
-    "dev": "pnpm --parallel --filter @hl-stream/api --filter @hl-stream/web --filter @hl-stream/mobile dev",
-    "lint": "pnpm -r lint",
-    "test": "pnpm -r test",
-    "db:generate": "pnpm --filter @hl-stream/api prisma:generate",
-    "db:migrate": "pnpm --filter @hl-stream/api prisma:migrate",
-    "db:studio": "pnpm --filter @hl-stream/api prisma:studio"
+    "dev": "pnpm --filter @hl-stream/web dev",
+    "build": "pnpm --filter @hl-stream/web build",
+    "lint": "pnpm --filter @hl-stream/web lint",
+    "typecheck": "pnpm --filter @hl-stream/web typecheck"
   },
-  "devDependencies": { "typescript": "^5.7.3", "prettier": "^3.4.2" }
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  }
 }

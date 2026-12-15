@@ -1,81 +1,74 @@
-# HL STREAM — project foundation
+# HL STREAM — foundation
 
-**Connect. Create. Stream. Share.**
+This repository is the first working web foundation for HL STREAM. It includes a Next.js App Router web app, Supabase email/password authentication wiring, a starter relational schema with row-level security, and the branded responsive interface.
 
-This repository is a runnable monorepo foundation for HL STREAM. It includes:
-- Expo React Native mobile app (Android/iOS)
-- Next.js web app
-- NestJS API with a health endpoint
-- Prisma/PostgreSQL data model
-- Supabase Auth client setup
-- Docker Compose for local PostgreSQL
+**This is Stage 1 plus an initial authentication foundation, not the complete social platform.** Video upload/playback, live streaming, calls, messaging, push notifications, moderation workflows and mobile apps still require implementation and external service configuration.
 
-This is **Stage 1 plus a thin Stage 2 foundation**, not a finished social network. Video delivery, live streaming, calls, push notifications, moderation workflows and production hardening require provider credentials and further implementation.
+## Architecture
+
+- `apps/web`: Next.js + React + TypeScript web application.
+- `supabase/schema.sql`: initial PostgreSQL schema, RLS policies and profile creation trigger.
+- Supabase Auth: email/password registration and login.
+- pnpm workspace: keeps the web app in `apps/web` while providing a root package manifest.
 
 ## Requirements
-- Node.js 20+
-- pnpm 9+
-- Docker Desktop (or a PostgreSQL 15+ instance)
-- Expo Go for quick mobile preview; native builds require EAS or Xcode/Android tooling
 
-## Quick start
+- Node.js 20.9+
+- pnpm 10+
+- A Supabase project
 
-```bash
-corepack enable
-pnpm install
-cp .env.example .env
-docker compose up -d db
-pnpm db:generate
-pnpm db:migrate
-pnpm dev
-```
+## Run locally
 
-Apps:
-- Web: http://localhost:3000
-- API: http://localhost:4000/api/health
-- Mobile: Expo dev server shown in terminal
+1. Install pnpm if needed: `npm install --global pnpm`
+2. From the repository root run: `pnpm install`
+3. Copy `.env.example` to `apps/web/.env.local`.
+4. Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from Supabase Project Settings → API.
+5. In Supabase SQL Editor, run the contents of `supabase/schema.sql`.
+6. In Supabase Authentication → URL Configuration, add your local URL `http://localhost:3000`.
+7. Run `pnpm dev` and open `http://localhost:3000`.
 
-The mobile app can be opened with Expo Go by scanning the QR code. Configure `EXPO_PUBLIC_API_URL` to an address reachable by your phone (your computer's LAN IP, not `localhost`).
+Email confirmation behaviour is controlled in Supabase Authentication settings. Configure your email provider and production redirect URLs before public launch.
 
-## Environment
-Fill in `.env` before using authentication. Create a Supabase project and copy its project URL and anon key. Never put a Supabase service-role key in a client app.
+## Vercel deployment
 
-See `.env.example`. The API uses `DATABASE_URL` for PostgreSQL. Keep secrets out of source control.
+Import the GitHub repository into Vercel. Because this is a pnpm workspace, set:
 
-## Useful commands
+- Framework Preset: Next.js
+- Root Directory: `apps/web`
+- Install Command: `pnpm install`
+- Build Command: `pnpm build` (or `next build`)
+- Output Directory: leave the default
 
-```bash
-pnpm dev                 # start web, API and Expo
-pnpm lint
-pnpm test
-pnpm db:generate
-pnpm db:migrate
-pnpm db:studio
-```
+Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel → Project Settings → Environment Variables for Production, Preview and Development as appropriate. Redeploy after saving.
 
-## Architecture decisions
-- **Expo + React Native**: shared mobile code for Android and iOS.
-- **Next.js**: responsive web client and future creator/admin surfaces.
-- **NestJS**: modular API boundary for business logic and provider webhooks.
-- **PostgreSQL + Prisma**: relational data, migrations and typed access.
-- **Supabase Auth**: managed identity; API-side JWT verification must be added before protected production routes are exposed.
-- **LiveKit** is the recommended later integration for live rooms and calls. Keep room-token generation server-side.
-- Use object storage (e.g. Supabase Storage or S3-compatible storage) and a CDN for media; do not stream large media through the API.
+Do not put `SUPABASE_SERVICE_ROLE_KEY` in a browser-exposed variable. It is not required by this starter.
 
-## Security notes before production
-1. Enable Supabase email/phone verification and configure redirect URLs.
-2. Add server-side JWT verification and authorization guards to NestJS.
-3. Add PostgreSQL row-level security policies for client-accessible tables.
-4. Add upload size/type limits, signed upload URLs, malware/content checks and moderation.
-5. Add rate limiting, audit logs, abuse reporting, account deletion and data-retention workflows.
-6. Never trust client-supplied roles, ownership, subscriber counts or permissions.
-7. Have privacy, child-safety, community-guideline and legal documents reviewed for every launch region.
+## Current routes
 
-## Build and release
-- Android: configure EAS, then `pnpm --filter @hl-stream/mobile exec eas build --platform android`.
-- iOS: configure an Apple Developer account and EAS credentials, then `pnpm --filter @hl-stream/mobile exec eas build --platform ios`.
-- Web/API: deploy to your chosen host; provision managed PostgreSQL, set environment variables, run migrations as a release step, and configure HTTPS/domains.
-- Store approval is not guaranteed. Complete privacy disclosures, age rating, moderation/report/block flows and review credentials before submission.
+- `/` — branded home page
+- `/signup` — Supabase email/password registration
+- `/login` — Supabase email/password login
+- `/profile` — protected signed-in account page
+- `/discover` — clearly marked placeholder for the next feature stage
 
-## Development stages
-The schema and shell apps are the starting point. Implement and test each product area incrementally: profiles/auth → feed/media → channels → live → messaging/friends → calls → consent-based location/contact sharing → notifications/discovery → admin/moderation → security/release.
+## Next implementation stages
+
+1. Complete profile editing and account recovery.
+2. Video upload, processing, private media access and vertical feed.
+3. Channels and subscriptions.
+4. LiveKit live streaming with server-issued short-lived tokens.
+5. Friends, real-time chat and attachment security.
+6. Voice/video calls.
+7. Explicit-consent location and selected-contact sharing.
+8. Push notifications and discovery search.
+9. Admin moderation, audit logs and role-based access.
+10. Native Expo apps, automated tests, security review and store releases.
+
+## Security notes
+
+- The Supabase anon/publishable key is designed for client use only when RLS is correctly configured.
+- Never expose the Supabase service-role key in client code or `NEXT_PUBLIC_*`.
+- Review and test every RLS policy before production.
+- Configure storage buckets as private by default; issue short-lived signed URLs after authorization.
+- Add rate limits, abuse reporting, moderation, account deletion workflows, backups and monitoring before public launch.
+- Do not claim compliance with any privacy law until the actual data flows and policies have been reviewed.
